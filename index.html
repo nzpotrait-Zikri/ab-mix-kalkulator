@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>Zikponik — Kalkulator AB Mix</title>
+<meta name="description" content="Kalkulator takaran AB Mix hidroponik. Bonus eksklusif pembeli ebook Zikponik." />
+<link rel="icon" href="data:,">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --bg:#F3F6EE; --card:#FFFFFF; --text:#16211C; --muted:#5B6B60;
+    --deep:#16342E; --a:#2D6E7E; --b:#B87A2E; --border:#DCE3D8; --leaf:#4E7A46;
+    --errBg:#FBEAEA; --errText:#A23B3B;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ---------- GATE ---------- */
+  .gate-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .gate-card{max-width:400px;width:100%;background:var(--card);border:1.5px solid var(--border);
+    border-radius:18px;padding:28px 24px;box-shadow:0 1px 2px rgba(22,52,46,0.06);}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;
+    color:var(--leaf);font-weight:600;margin-bottom:8px;}
+  .gate-title{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:var(--deep);
+    margin:0 0 10px;line-height:1.2;}
+  .gate-sub{font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 0 20px;}
+  .code-input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;
+    font-size:15px;font-family:'IBM Plex Mono',monospace;outline:none;margin-bottom:6px;}
+  .code-input.err{border-color:var(--errText);background:var(--errBg);}
+  .err-msg{font-size:12.5px;color:var(--errText);margin-bottom:10px;line-height:1.5;display:none;}
+  .err-msg.show{display:block;}
+  .btn-primary{width:100%;margin-top:10px;background:var(--deep);color:#fff;border:none;
+    border-radius:12px;padding:12px 0;font-size:14px;font-weight:700;}
+
+  /* ---------- CALCULATOR ---------- */
+  .calc-page{padding:32px 16px 64px;}
+  .wrap{max-width:480px;margin:0 auto;}
+  .title{font-family:'Fraunces',serif;font-size:32px;font-weight:600;color:var(--deep);
+    margin:0 0 8px;line-height:1.15;}
+  .subtitle{font-size:14.5px;color:var(--muted);line-height:1.5;margin:0 0 28px;}
+  .section{margin-bottom:24px;}
+  .step-label{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.06em;
+    color:var(--muted);font-weight:600;margin-bottom:10px;text-transform:uppercase;}
+  .volume-row{display:flex;align-items:center;background:var(--card);border:1.5px solid var(--border);
+    border-radius:12px;padding:10px 16px;gap:8px;}
+  .volume-input{border:none;outline:none;font-family:'IBM Plex Mono',monospace;font-size:22px;
+    font-weight:600;color:var(--deep);width:100%;background:transparent;}
+  .volume-unit{font-size:13px;color:var(--muted);font-weight:500;}
+  .chip-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .chip{border:1.5px solid var(--border);background:var(--card);color:var(--muted);
+    border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;}
+  .chip.active{background:var(--deep);border-color:var(--deep);color:#fff;}
+  .cat-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+  .cat-card{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--border);
+    background:var(--card);border-radius:14px;padding:12px 14px;width:100%;}
+  .cat-card.active{border-color:var(--leaf);background:#EEF4EB;}
+  .cat-icon{font-size:24px;}
+  .cat-label{font-size:14.5px;font-weight:700;color:var(--deep);display:block;}
+  .cat-sub{font-size:12px;color:var(--muted);display:block;}
+  .phase-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .phase-chip{border:1.5px solid var(--border);background:var(--card);color:var(--text);
+    border-radius:20px;padding:8px 14px;font-size:13px;font-weight:600;}
+  .phase-chip.active{background:var(--leaf);border-color:var(--leaf);color:#fff;}
+  .receipt{background:var(--card);border:1.5px solid var(--border);border-radius:18px;
+    padding:20px 18px;box-shadow:0 1px 2px rgba(22,52,46,0.06);}
+  .receipt-header{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;letter-spacing:.06em;color:var(--muted);font-weight:600;margin-bottom:14px;
+    text-transform:uppercase;}
+  .receipt-doses{display:flex;align-items:center;gap:10px;}
+  .dose-block{flex:1;border-radius:12px;padding:14px 8px;text-align:center;}
+  .dose-letter{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;margin-bottom:2px;}
+  .dose-number{font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:600;line-height:1;}
+  .dose-unit{font-size:11.5px;color:var(--muted);margin-top:4px;font-weight:500;}
+  .dose-divider{font-size:18px;color:var(--muted);font-weight:600;}
+  .receipt-dashed{border-top:1.5px dashed var(--border);margin:16px 0;}
+  .receipt-meta{display:flex;flex-direction:column;gap:6px;}
+  .meta-row{display:flex;justify-content:space-between;font-size:13.5px;}
+  .meta-key{color:var(--muted);}
+  .meta-val{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--deep);}
+  .steps{margin:0;padding-left:18px;font-size:13.5px;line-height:1.8;color:var(--text);}
+  .copy-btn{width:100%;margin-top:16px;background:var(--deep);color:#fff;border:none;
+    border-radius:12px;padding:12px 0;font-size:14px;font-weight:700;}
+  .disclaimer{font-size:11.5px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.5;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ============================================================
+// GANTI KODE AKSES DI SINI SEBELUM DEPLOY / UPLOAD KE HOSTING.
+// Ini kode yang kamu kasih ke pembeli ebook.
+// ============================================================
+const ACCESS_CODE = "ZIKPONIK2026";
+const STORAGE_KEY = "zikponik_unlocked";
+
+const DATA = {
+  daun: { label:"Sayuran Daun", sub:"Selada, Pakcoy, Kangkung, Bayam", icon:"🥬",
+    phases:[
+      {id:"semai", label:"Semai / Bibit Muda", a:2, b:2, tds:[500,700]},
+      {id:"veg", label:"Vegetatif Awal", a:3.5, b:3.5, tds:[700,1000]},
+      {id:"matang", label:"Siap Panen", a:5, b:5, tds:[1000,1400]},
+    ]},
+  buah: { label:"Buah & Berbuah", sub:"Tomat, Cabai, Timun, Melon", icon:"🍅",
+    phases:[
+      {id:"veg", label:"Vegetatif", a:5, b:5, tds:[1000,1400]},
+      {id:"generatif", label:"Pembungaan", a:7, b:7, tds:[1400,1800]},
+      {id:"buah", label:"Pengisian Buah", a:8.5, b:8.5, tds:[1800,2400]},
+    ]},
+  herbal: { label:"Herbal", sub:"Kemangi, Mint, Seledri", icon:"🌿",
+    phases:[
+      {id:"semai", label:"Semai / Bibit Muda", a:2, b:2, tds:[500,700]},
+      {id:"veg", label:"Vegetatif", a:4, b:4, tds:[700,1200]},
+      {id:"matang", label:"Matang / Siap Panen", a:5.5, b:5.5, tds:[1200,1600]},
+    ]},
+};
+const QUICK_VOLUMES = [1,5,10,20];
+
+let state = {
+  volume: 5,
+  category: "daun",
+  phaseId: "semai",
+  copied: false,
+};
+
+const app = document.getElementById("app");
+
+function isUnlocked(){
+  return localStorage.getItem(STORAGE_KEY) === "true";
+}
+
+function render(){
+  app.innerHTML = "";
+  if(!isUnlocked()){
+    app.appendChild(renderGate());
+  } else {
+    app.appendChild(renderCalculator());
+  }
+}
+
+function renderGate(showError){
+  const page = document.createElement("div");
+  page.className = "gate-page";
+  page.innerHTML = `
+    <div class="gate-card">
+      <div class="eyebrow">ZIKPONIK · BONUS EBOOK</div>
+      <h1 class="gate-title">Kalkulator AB Mix</h1>
+      <p class="gate-sub">Alat ini eksklusif untuk pembaca ebook <i>Panduan Menanam Hidroponik Terapi Stres untuk Karyawan</i>. Masukkan kode akses yang ada di halaman terakhir ebook kamu.</p>
+      <form id="gate-form">
+        <input type="text" id="code-input" class="code-input ${showError ? 'err' : ''}" placeholder="Masukkan kode akses" autocomplete="off" />
+        <div id="err-msg" class="err-msg ${showError ? 'show' : ''}">Kode tidak cocok. Cek lagi halaman terakhir ebook kamu, atau hubungi Zikponik kalau butuh bantuan.</div>
+        <button type="submit" class="btn-primary">Buka Kalkulator</button>
+      </form>
+    </div>
+  `;
+  const form = page.querySelector("#gate-form");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = page.querySelector("#code-input").value.trim().toUpperCase();
+    if(val === ACCESS_CODE.toUpperCase()){
+      localStorage.setItem(STORAGE_KEY, "true");
+      render();
+    } else {
+      app.innerHTML = "";
+      app.appendChild(renderGate(true));
+    }
+  });
+  return page;
+}
+
+function calc(){
+  const cat = DATA[state.category];
+  const phase = cat.phases.find(p => p.id === state.phaseId) || cat.phases[0];
+  const totalA = Math.round(state.volume * phase.a * 10) / 10;
+  const totalB = Math.round(state.volume * phase.b * 10) / 10;
+  return { cat, phase, totalA, totalB };
+}
+
+function renderCalculator(){
+  const { cat, phase, totalA, totalB } = calc();
+  const page = document.createElement("div");
+  page.className = "calc-page";
+
+  const catCards = Object.entries(DATA).map(([key,c]) => `
+    <button class="cat-card ${state.category===key ? 'active':''}" data-cat="${key}">
+      <span class="cat-icon">${c.icon}</span>
+      <span>
+        <span class="cat-label">${c.label}</span>
+        <span class="cat-sub">${c.sub}</span>
+      </span>
+    </button>
+  `).join("");
+
+  const phaseChips = cat.phases.map(p => `
+    <button class="phase-chip ${state.phaseId===p.id ? 'active':''}" data-phase="${p.id}">${p.label}</button>
+  `).join("");
+
+  const quickChips = QUICK_VOLUMES.map(v => `
+    <button class="chip ${state.volume===v ? 'active':''}" data-vol="${v}">${v} L</button>
+  `).join("");
+
+  page.innerHTML = `
+    <div class="wrap">
+      <div class="eyebrow">ZIKPONIK · KALKULATOR NUTRISI</div>
+      <h1 class="title">Kalkulator AB Mix</h1>
+      <p class="subtitle">Masukkan volume air, jenis tanaman, dan fase tumbuh — takaran pupuk A &amp; B keluar otomatis.</p>
+
+      <section class="section">
+        <div class="step-label">1 · Volume air (liter)</div>
+        <div class="volume-row">
+          <input type="number" min="0.1" step="0.1" id="volume-input" class="volume-input" value="${state.volume}" />
+          <span class="volume-unit">Liter</span>
+        </div>
+        <div class="chip-row">${quickChips}</div>
+      </section>
+
+      <section class="section">
+        <div class="step-label">2 · Jenis tanaman</div>
+        <div class="cat-grid">${catCards}</div>
+      </section>
+
+      <section class="section">
+        <div class="step-label">3 · Fase pertumbuhan</div>
+        <div class="phase-row">${phaseChips}</div>
+      </section>
+
+      <section class="receipt">
+        <div class="receipt-header">
+          <span>TAKARAN HASIL</span>
+          <span>${cat.icon} ${cat.label} · ${phase.label}</span>
+        </div>
+        <div class="receipt-doses">
+          <div class="dose-block" style="background:#EAF2F3">
+            <div class="dose-letter" style="color:var(--a)">A</div>
+            <div class="dose-number" style="color:var(--a)">${totalA}</div>
+            <div class="dose-unit">ml pupuk A</div>
+          </div>
+          <div class="dose-divider">+</div>
+          <div class="dose-block" style="background:#FBF0E2">
+            <div class="dose-letter" style="color:var(--b)">B</div>
+            <div class="dose-number" style="color:var(--b)">${totalB}</div>
+            <div class="dose-unit">ml pupuk B</div>
+          </div>
+        </div>
+        <div class="receipt-dashed"></div>
+        <div class="receipt-meta">
+          <div class="meta-row"><span class="meta-key">Volume larutan</span><span class="meta-val">${state.volume} L</span></div>
+          <div class="meta-row"><span class="meta-key">Target TDS/PPM</span><span class="meta-val">${phase.tds[0]}–${phase.tds[1]} ppm</span></div>
+        </div>
+        <div class="receipt-dashed"></div>
+        <ol class="steps">
+          <li>Isi wadah dengan <b>${state.volume} L</b> air bersih</li>
+          <li>Tuang <b>${totalA} ml pupuk A</b>, aduk rata</li>
+          <li>Tuang <b>${totalB} ml pupuk B</b>, aduk rata</li>
+          <li>Cek dengan TDS meter, sesuaikan bila perlu</li>
+        </ol>
+        <button id="copy-btn" class="copy-btn">${state.copied ? "✓ Tersalin" : "Salin resep"}</button>
+      </section>
+
+      <p class="disclaimer">Takaran adalah panduan umum. Sesuaikan dengan kondisi air baku, merek pupuk, dan pembacaan TDS meter di lokasi Anda.</p>
+    </div>
+  `;
+
+  page.querySelector("#volume-input").addEventListener("input", (e) => {
+    const n = parseFloat(e.target.value);
+    if(!isNaN(n) && n > 0){ state.volume = n; state.copied = false; }
+    updateReceipt(page);
+  });
+
+  page.querySelectorAll("[data-vol]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.volume = parseFloat(btn.dataset.vol);
+      state.copied = false;
+      render();
+    });
+  });
+
+  page.querySelectorAll("[data-cat]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.category = btn.dataset.cat;
+      state.phaseId = DATA[state.category].phases[0].id;
+      state.copied = false;
+      render();
+    });
+  });
+
+  page.querySelectorAll("[data-phase]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.phaseId = btn.dataset.phase;
+      state.copied = false;
+      render();
+    });
+  });
+
+  page.querySelector("#copy-btn").addEventListener("click", () => {
+    const { cat, phase, totalA, totalB } = calc();
+    const text = `ZIKPONIK — Resep AB Mix
+Tanaman: ${cat.label} (${phase.label})
+Volume air: ${state.volume} L
+Pupuk A: ${totalA} ml
+Pupuk B: ${totalB} ml
+Target TDS: ${phase.tds[0]}–${phase.tds[1]} ppm
+
+Cara campur:
+1. Isi wadah dengan ${state.volume} L air bersih
+2. Tuang ${totalA} ml pupuk A, aduk rata
+3. Tuang ${totalB} ml pupuk B, aduk rata
+4. Cek dengan TDS meter, sesuaikan bila perlu`;
+    if(navigator.clipboard){
+      navigator.clipboard.writeText(text).then(() => {
+        state.copied = true;
+        render();
+      });
+    }
+  });
+
+  return page;
+}
+
+function updateReceipt(page){
+  const { totalA, totalB, phase } = calc();
+  page.querySelectorAll(".dose-number")[0].textContent = totalA;
+  page.querySelectorAll(".dose-number")[1].textContent = totalB;
+  page.querySelectorAll(".meta-val")[0].textContent = state.volume + " L";
+}
+
+render();
+</script>
+</body>
+</html>
